@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Cockpit MPDs</title><style>
+body{margin:0;padding:max(10px,env(safe-area-inset-top)) 10px 20px;background:#4f5b5e;color:#eef1ea;font:600 15px "DIN Alternate",sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+nav{display:flex;gap:10px;align-items:center;margin-bottom:10px}a{color:inherit;margin-right:auto}
+button{font:inherit;background:#1c2123;color:inherit;border:2px solid #9aa5a6;border-radius:6px;min-height:46px;touch-action:manipulation}
+button.hit{background:#eef1ea;color:#111}
+main{display:flex;flex-wrap:wrap;gap:14px}section{flex:1 1 420px}h2{font-size:16px;margin:0 0 6px}
+.b{display:grid;grid-auto-columns:1fr;grid-auto-rows:minmax(44px,1fr);gap:6px;aspect-ratio:1}
+.s{background:#101512;border-radius:4px;width:100%;height:100%;min-height:0;object-fit:contain}.x{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:8px}
+</style></head><body><nav><a href="/">Back to panel</a><select id="ac" style="font:inherit;min-height:46px"><option value="">Auto</option></select><span id="f" style="font-size:22px;white-space:pre"></span><button id="seat">Seat: pilot</button></nav><main id="p"></main><script src="flight.js"></script><script>
+const $=i=>document.getElementById(i);let all={},seat=0,name="",shown="";
+function load(i){if(!i.isConnected)return;i.onload=()=>setTimeout(load,80,i);i.onerror=()=>setTimeout(load,2000,i);i.src=`/mfd/${i.dataset.side}.png?${Date.now()}`}
+const btn=([k,l],pos="")=>`<button data-k="${k}" style="${pos}">${l}</button>`;
+function bezel(b){const cols=Math.max(b.top.length,b.bottom.length,4)+2,rows=Math.max(b.left.length,b.right.length,4)+2;
+ const h=b.top.map((x,i)=>btn(x,`grid-area:1/${i+2}`)).join("")+b.bottom.map((x,i)=>btn(x,`grid-area:${rows}/${i+2}`)).join("")
+  +b.left.map((x,i)=>btn(x,`grid-area:${i+2}/1`)).join("")+b.right.map((x,i)=>btn(x,`grid-area:${i+2}/${cols}`)).join("");
+ const mid=`grid-area:2/2/${rows}/${cols}`,screen=b.pic?`<img class="s" alt="" data-side="${b.pic}" style="${mid}">`:`<div class="s" style="${mid}"></div>`;
+ return `<section><h2>${b.title}</h2>${h?`<div class="b">${screen}${h}</div>`:""}<div class="x">${b.extra.map(x=>btn(x)).join("")}</div></section>`}
+function draw(force){const code=$("ac").value||Object.keys(all).find(k=>name.startsWith(all[k].prefix))||"";
+ const seats=code?Object.keys(all[code].seats):[""],s=seats[seat%seats.length];if(!force&&shown===code+s)return;shown=code+s;
+ $("seat").hidden=seats.length<2;$("seat").textContent="Seat: "+s;
+ $("p").innerHTML=code?all[code].seats[s].map(bezel).join(""):"<h2>Sit in a supported aircraft, or pick one at the top.</h2>";
+ document.querySelectorAll("img.s").forEach(load)}
+$("seat").onclick=()=>{seat++;draw()};$("ac").onchange=()=>draw();
+$("p").onpointerdown=e=>{const b=e.target.closest("button");if(!b)return;b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),150);
+ fetch("/press/"+b.dataset.k,{method:"POST",headers:{"X-Cockpit":"1"}}).then(r=>{if(!r.ok)throw 0}).catch(()=>alert("Press not sent. Check server.py is running."))};
+async function poll(){try{const d=await(await fetch("/state")).json();name=d.name;flight(d);draw()}catch(e){flight({args:{},live:false})}setTimeout(poll,200)}
+fetch("bezels.json").then(r=>r.json()).then(j=>{all=j;for(const k in j)$("ac").add(new Option(j[k].prefix,k));draw(true);poll()});
+</script></body></html>

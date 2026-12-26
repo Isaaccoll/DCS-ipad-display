@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Cockpit view</title><style>
+body{margin:0;padding:max(16px,env(safe-area-inset-top)) 16px 24px;background:#4f5b5e;color:#eef1ea;font:600 16px "DIN Alternate","DIN Condensed",sans-serif}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center}h1{font-size:22px;margin:0}
+button{font:inherit;padding:10px 16px;background:#1c2123;color:inherit;border:2px solid #9aa5a6;border-radius:4px}
+h2{font-size:17px;margin:22px 0 8px;border-bottom:2px solid #9aa5a6}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.c{background:#1c2123;border-radius:4px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.v{font-size:26px;color:#8b9697}.lamp.on{background:#f2b51d;color:#111}.green.on{background:#46d16b;color:#111}.on .v{color:inherit}.sw .v{color:#eef1ea}
+main.stale{opacity:.35}</style></head><body>
+<header><div><h1 id="n">Cockpit view</h1><div id="s">Waiting for DCS</div></div><a href="mpd.html" style="color:inherit">MPD bezels</a><button id="m">Find a control</button></header><div style="margin-top:10px"><span id="f" style="font-size:22px;white-space:pre"></span></div><main id="p"></main>
+<script src="flight.js"></script><script>
+let cfg={},find=false,base=null,seen={},last="",args={};
+const $=i=>document.getElementById(i);
+$("m").onclick=()=>{find=!find;base=null;seen={};last="";$("m").textContent=find?"Show panel":"Find a control"};
+function cell(label,id,type,pos){return `<div data-p="${pos?pos.join("|"):""}" class="c ${type}" data-a="${id}" data-t="${type}"><div>${label}</div><div class="v">–</div></div>`}
+function paint(){document.querySelectorAll(".c").forEach(c=>{const v=args[c.dataset.a]||0,t=c.dataset.t;
+ c.classList.toggle("on",t!=="sw"&&v>.5);c.querySelector(".v").textContent=t==="sw"?(c.dataset.p?c.dataset.p.split("|")[Math.round(v*(c.dataset.p.split("|").length-1))]:v.toFixed(2)):t==="raw"?v.toFixed(2):v>.5?"On":"Off"})}
+async function tick(){try{const d=await(await fetch("/state")).json();args=d.args;flight(d);
+ $("n").textContent=d.name||"Cockpit view";$("s").textContent=d.live?"Live":"Waiting for DCS. Start a mission and sit in the cockpit.";$("p").className=d.live?"":"stale";
+ let html;
+ if(find){if(d.live){if(!base)base={...args};for(const k of new Set([...Object.keys(args),...Object.keys(base)].filter(k=>/^\d+$/.test(k))))if(Math.abs((args[k]||0)-(base[k]||0))>.05)seen[k]=1}
+  html="<h2>Flick a switch in DCS. Controls that changed appear here.</h2><div class=g>"+Object.keys(seen).map(k=>cell("Number "+k,k,"raw")).join("")+"</div>"}
+ else{const a=cfg[d.name];html=a?Object.entries(a).map(([h,l])=>`<h2>${h}</h2><div class=g>${l.map(x=>cell(...x)).join("")}</div>`).join(""):d.name?"<h2>No panel for this aircraft yet. Use Find a control, then add it to buttons.json.</h2>":""}
+ if(html!==last){$("p").innerHTML=last=html}paint()}
+ catch(e){$("s").textContent="Lost the PC. Check server.py is running.";$("p").className="stale"}
+ setTimeout(tick,150)}
+fetch("buttons.json").then(r=>r.json()).then(j=>{cfg=j;tick()});
+</script></body></html>

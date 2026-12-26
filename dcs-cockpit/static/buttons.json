@@ -1,0 +1,201 @@
+{
+ "FA-18C_hornet": {
+  "Warnings": [
+   [
+    "Master caution",
+    13,
+    "lamp"
+   ]
+  ],
+  "Arming": [
+   [
+    "Master arm",
+    49,
+    "sw"
+   ],
+   [
+    "A/A mode",
+    47,
+    "lamp"
+   ],
+   [
+    "A/G mode",
+    48,
+    "lamp"
+   ]
+  ],
+  "Gear and flaps": [
+   [
+    "Gear lever",
+    226,
+    "sw"
+   ],
+   [
+    "Nose gear",
+    166,
+    "green"
+   ],
+   [
+    "Left gear",
+    165,
+    "green"
+   ],
+   [
+    "Right gear",
+    167,
+    "green"
+   ],
+   [
+    "Flap switch",
+    234,
+    "sw"
+   ],
+   [
+    "Hook handle",
+    293,
+    "sw"
+   ]
+  ],
+  "Power": [
+   [
+    "Battery",
+    404,
+    "sw"
+   ],
+   [
+    "APU",
+    375,
+    "sw"
+   ],
+   [
+    "APU ready",
+    376,
+    "green"
+   ],
+   [
+    "Canopy switch",
+    453,
+    "sw"
+   ]
+  ]
+ },
+ "AH-64D_BLK_II": {
+  "Pilot warnings and arming": [
+   [
+    "Master warning",
+    424,
+    "lamp"
+   ],
+   [
+    "Master caution",
+    425,
+    "green"
+   ],
+   [
+    "Armed",
+    413,
+    "lamp"
+   ],
+   [
+    "Safe",
+    414,
+    "green"
+   ]
+  ],
+  "Gunner warnings and arming": [
+   [
+    "Master warning",
+    806,
+    "lamp"
+   ],
+   [
+    "Master caution",
+    808,
+    "green"
+   ],
+   [
+    "Armed",
+    438,
+    "lamp"
+   ],
+   [
+    "Safe",
+    439,
+    "green"
+   ]
+  ],
+  "Pilot start-up": [
+   [
+    "Master ignition",
+    315,
+    "sw",
+    [
+     "Off",
+     "Batt",
+     "Ext pwr"
+    ]
+   ],
+   [
+    "APU on",
+    406,
+    "green"
+   ],
+   [
+    "APU ready",
+    419,
+    "green"
+   ],
+   [
+    "Engine 1 ready",
+    417,
+    "green"
+   ],
+   [
+    "Engine 2 ready",
+    421,
+    "green"
+   ],
+   [
+    "Parking brake",
+    634,
+    "sw",
+    [
+     "Stow",
+     "Pull"
+    ]
+   ],
+   [
+    "APU cover",
+    401,
+    "sw"
+   ]
+  ],
+  "Pilot fire panel": [
+   [
+    "Engine 1 fire",
+    416,
+    "lamp"
+   ],
+   [
+    "APU fire",
+    418,
+    "lamp"
+   ],
+   [
+    "Engine 2 fire",
+    420,
+    "lamp"
+   ],
+   [
+    "Primary bottle discharge",
+    422,
+    "green"
+   ],
+   [
+    "Reserve bottle discharge",
+    423,
+    "green"
+   ]
+  ]
+ }
+}
